@@ -3,246 +3,293 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JIPCHAT MULTI V1</title>
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>JIPCHAT MULTI V1.1</title>
 
 <style>
+
 :root {
   color-scheme: dark;
-  --bg: #090e19;
-  --panel: #141d2d;
-  --border: #2a3548;
-  --blue: #3979ff;
-  --text: #f4f6fb;
-  --muted: #95a3b9;
+  --bg:#090e19;
+  --panel:#141d2d;
+  --border:#2a3548;
+  --blue:#3979ff;
+  --text:#f4f6fb;
+  --muted:#95a3b9;
+  --green:#41d997;
 }
 
 * {
-  box-sizing: border-box;
+  box-sizing:border-box;
 }
 
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: Arial, "Malgun Gothic", sans-serif;
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,"Malgun Gothic",sans-serif;
 }
 
 .wrap {
-  max-width: 900px;
-  margin: auto;
-  padding: 22px 15px 50px;
+  max-width:900px;
+  margin:auto;
+  padding:22px 15px 50px;
 }
 
 header {
-  margin-bottom: 28px;
+  margin-bottom:22px;
 }
 
 .logo {
-  font-size: 27px;
-  font-weight: 900;
-  letter-spacing: -1px;
+  font-size:27px;
+  font-weight:900;
 }
 
 .version {
-  color: #80aaff;
-  font-size: 12px;
-  margin-left: 8px;
+  color:#80aaff;
+  font-size:13px;
 }
 
 .subtitle {
-  color: var(--muted);
-  font-size: 13px;
-  margin-top: 8px;
+  color:var(--muted);
+  font-size:13px;
+  margin-top:8px;
 }
 
 .panel {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 18px;
-  margin-bottom: 16px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:16px;
 }
 
 .panel-title {
-  font-size: 17px;
-  font-weight: bold;
-  margin-bottom: 16px;
+  font-size:17px;
+  font-weight:bold;
+  margin-bottom:15px;
 }
 
 .channel {
-  border: 2px solid var(--border);
-  border-radius: 13px;
-  padding: 16px;
-  margin-bottom: 10px;
-  cursor: pointer;
-  transition: .15s;
-}
-
-.channel:hover {
-  border-color: #688dcd;
+  border:2px solid var(--border);
+  border-radius:13px;
+  padding:14px;
+  margin-bottom:10px;
+  cursor:pointer;
 }
 
 .channel.selected {
-  border-color: var(--blue);
-  background: #1a3054;
+  border-color:var(--blue);
+  background:#1a3054;
 }
 
 .channel-top {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.avatar {
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  object-fit:cover;
+  flex-shrink:0;
 }
 
 .youtube {
-  background: #ff0033;
-  border-radius: 11px;
-  width: 44px;
-  height: 33px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  color: white;
-  font-size: 17px;
+  background:#ff0033;
+  width:44px;
+  height:33px;
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
 }
 
 .channel-info {
-  flex: 1;
-  min-width: 0;
+  flex:1;
+  min-width:0;
 }
 
 .channel-name {
-  font-size: 16px;
-  font-weight: bold;
-  overflow-wrap: anywhere;
+  font-size:16px;
+  font-weight:bold;
+  overflow-wrap:anywhere;
 }
 
 .channel-id {
-  color: var(--muted);
-  margin-top: 5px;
-  font-size: 11px;
+  color:var(--muted);
+  font-size:11px;
+  margin-top:5px;
+  overflow-wrap:anywhere;
 }
 
 .active-label {
-  color: #84aeff;
-  font-size: 12px;
-  font-weight: bold;
+  color:#84aeff;
+  font-size:12px;
 }
 
 button {
-  border: none;
-  border-radius: 9px;
-  color: white;
-  padding: 12px 15px;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
-  background: #2a3951;
+  border:none;
+  border-radius:9px;
+  padding:13px;
+  color:white;
+  font-size:14px;
+  font-weight:bold;
+  cursor:pointer;
+  background:#2a3951;
 }
 
 button:hover {
-  filter: brightness(1.15);
+  filter:brightness(1.15);
 }
 
 button:disabled {
-  opacity: .35;
-  cursor: not-allowed;
+  opacity:.35;
+  cursor:not-allowed;
 }
 
 .primary {
-  background: var(--blue);
+  background:var(--blue);
+}
+
+.green {
+  background:#167e58;
 }
 
 .red {
-  background: #963748;
+  background:#963748;
 }
 
 .full {
-  width: 100%;
+  width:100%;
 }
 
 .add {
-  width: 100%;
-  background: transparent;
-  border: 1px dashed #63748e;
-  color: #a8bbd9;
-  margin-top: 5px;
+  width:100%;
+  background:transparent;
+  border:1px dashed #63748e;
+  color:#a8bbd9;
 }
 
 .grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-}
-
-.action {
-  min-height: 68px;
-  line-height: 1.6;
-}
-
-.selected-name {
-  font-size: 22px;
-  font-weight: bold;
-  margin: 8px 0 18px;
-  overflow-wrap: anywhere;
-}
-
-label {
-  display: block;
-  font-size: 13px;
-  color: #bbc8dc;
-  margin: 13px 0 7px;
-}
-
-input {
-  width: 100%;
-  border: 1px solid var(--border);
-  background: #0b1321;
-  color: white;
-  padding: 13px;
-  border-radius: 9px;
-  font-size: 14px;
-  outline: none;
-}
-
-input:focus {
-  border-color: var(--blue);
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
 }
 
 .row {
-  display: flex;
-  gap: 8px;
-  margin-top: 15px;
+  display:flex;
+  gap:8px;
+  margin-top:12px;
 }
 
 .row button {
-  flex: 1;
+  flex:1;
 }
 
-#status {
-  margin-top: 12px;
-  color: #9bbcff;
-  font-size: 13px;
-  line-height: 1.6;
+label {
+  display:block;
+  color:#bbc8dc;
+  font-size:13px;
+  margin:13px 0 7px;
+}
+
+input {
+  width:100%;
+  border:1px solid var(--border);
+  background:#0b1321;
+  color:white;
+  padding:13px;
+  border-radius:9px;
+  font-size:14px;
+  outline:none;
+}
+
+input:focus {
+  border-color:var(--blue);
 }
 
 .note {
-  font-size: 12px;
-  line-height: 1.8;
-  color: var(--muted);
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.8;
 }
 
-[hidden] {
-  display: none !important;
+.status {
+  color:#9bbcff;
+  font-size:13px;
+  margin-top:12px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+
+.selected-name {
+  font-size:23px;
+  font-weight:bold;
+  margin:6px 0 16px;
+}
+
+#liveInfo {
+  border:1px solid #287955;
+  background:#102c24;
+  border-radius:10px;
+  padding:13px;
+  margin-top:13px;
+  line-height:1.7;
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+
+#liveTitle {
+  color:var(--green);
+  font-weight:bold;
+}
+
+#testChat {
+  max-height:250px;
+  overflow:auto;
+  margin-top:15px;
+}
+
+.chat-message {
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  padding:8px 0;
+  border-bottom:1px solid #ffffff12;
+  font-size:13px;
+  line-height:1.5;
+}
+
+.chat-avatar {
+  width:25px;
+  height:25px;
+  border-radius:50%;
+  object-fit:cover;
+}
+
+.chat-name {
+  color:#aaa;
+  font-weight:bold;
+  margin-right:6px;
 }
 
 footer {
-  text-align: center;
-  font-size: 11px;
-  color: #66758d;
-  margin-top: 25px;
+  color:#66758d;
+  font-size:11px;
+  text-align:center;
+  margin-top:22px;
 }
+
+[hidden] {
+  display:none!important;
+}
+
 </style>
 </head>
 
@@ -253,12 +300,44 @@ footer {
 <header>
   <div class="logo">
     JIPCHAT MULTI
-    <span class="version">V1.0</span>
+    <span class="version">V1.1</span>
   </div>
+
   <div class="subtitle">
     유튜브 멀티채널 통합 방송 관리자
   </div>
 </header>
+
+<section class="panel">
+
+  <div class="panel-title">
+    멀티채널 서버 연결
+  </div>
+
+  <label>멀티채널 전용 OVERLAY_TOKEN</label>
+
+  <input id="multiToken"
+    type="password"
+    autocomplete="off"
+    placeholder="Cloudflare에 등록한 새 토큰">
+
+  <div class="row">
+
+    <button id="saveToken" class="primary">
+      토큰 저장
+    </button>
+
+    <button id="testServer">
+      서버 연결 테스트
+    </button>
+
+  </div>
+
+  <div class="status" id="serverStatus">
+    서버 연결 확인 전
+  </div>
+
+</section>
 
 <section class="panel">
 
@@ -274,43 +353,19 @@ footer {
 
 </section>
 
-<section class="panel" id="controlPanel">
+<section class="panel">
 
-  <div class="note">현재 선택한 채널</div>
+  <div class="note">
+    현재 선택한 채널
+  </div>
 
   <div class="selected-name" id="selectedName">
-    채널을 선택하세요
+    채널 선택
   </div>
 
-  <button id="openAdmin" class="primary full">
-    ▶ 방송 관리자 열기
+  <button id="resolveSelected" class="primary full">
+    유튜브 채널 정보 가져오기
   </button>
-
-  <br><br>
-
-  <div class="grid">
-
-    <button id="openOverlay" class="action">
-      방송 오버레이<br>
-      열기
-    </button>
-
-    <button id="openChat" class="action">
-      전체 채팅창<br>
-      열기
-    </button>
-
-    <button id="copyOverlay" class="action">
-      방송 오버레이<br>
-      주소 복사
-    </button>
-
-    <button id="copyChat" class="action">
-      전체 채팅창<br>
-      주소 복사
-    </button>
-
-  </div>
 
   <div class="row">
 
@@ -324,46 +379,172 @@ footer {
 
   </div>
 
-  <div id="status"></div>
+  <div class="status" id="status"></div>
 
 </section>
 
-<section id="editor" class="panel" hidden>
+<section class="panel">
+
+  <div class="panel-title">
+    유튜브 방송 연결
+  </div>
+
+  <button id="autoConnect" class="green full">
+    🔴 공개 방송 자동 찾기
+  </button>
+
+  <label>
+    방송 주소 직접 입력
+  </label>
+
+  <input id="videoUrl"
+    placeholder="유튜브 공개 또는 일부 공개 방송 주소">
+
+  <div class="row">
+
+    <button id="manualConnect" class="primary">
+      방송 연결
+    </button>
+
+    <button id="disconnect" class="red">
+      연결 중지
+    </button>
+
+  </div>
+
+  <div id="liveInfo" hidden>
+
+    <div id="liveTitle"></div>
+
+    <div id="liveChannel"></div>
+
+    <div id="liveVideo"></div>
+
+  </div>
+
+  <div id="liveStatus" class="status">
+    방송 연결 대기 중
+  </div>
+
+</section>
+
+<section class="panel">
+
+  <div class="panel-title">
+    전체 채팅 연결 테스트
+  </div>
+
+  <div class="row">
+
+    <button id="startChat" class="primary">
+      채팅 수신 시작
+    </button>
+
+    <button id="stopChat">
+      채팅 수신 중지
+    </button>
+
+  </div>
+
+  <div id="chatStatus" class="status">
+    채팅 대기 중
+  </div>
+
+  <div id="testChat"></div>
+
+</section>
+
+<section class="panel">
+
+  <div class="panel-title">
+    기존 방송 시스템
+  </div>
+
+  <button id="openAdmin" class="primary full">
+    기존 방송 관리자 열기
+  </button>
+
+  <br><br>
+
+  <div class="grid">
+
+    <button id="openOverlay">
+      방송 오버레이 열기
+    </button>
+
+    <button id="openChat">
+      전체 채팅창 열기
+    </button>
+
+    <button id="copyOverlay">
+      오버레이 주소 복사
+    </button>
+
+    <button id="copyChat">
+      채팅창 주소 복사
+    </button>
+
+  </div>
+
+  <p class="note">
+    기존에 등록한 채널의 방송 기능을
+    그대로 사용할 수 있습니다.
+  </p>
+
+</section>
+
+<section class="panel" id="editor" hidden>
 
   <div class="panel-title" id="editorTitle">
     채널 설정
   </div>
 
+  <label>유튜브 채널 주소 또는 @핸들</label>
+
+  <input id="youtubeUrl"
+    placeholder="@웃음을주는사람들">
+
+  <div class="row">
+
+    <button id="lookupChannel" class="green">
+      유튜브 채널 검색
+    </button>
+
+  </div>
+
+  <div id="lookupStatus" class="status"></div>
+
   <label>채널 이름</label>
+
   <input id="channelName"
     placeholder="유튜브 채널 이름">
 
-  <label>유튜브 채널 주소</label>
-  <input id="youtubeUrl"
-    placeholder="https://youtube.com/@채널핸들">
+  <label>유튜브 채널 ID</label>
 
-  <label>방송 관리자 주소</label>
+  <input id="youtubeId"
+    readonly
+    placeholder="채널 검색 시 자동 등록">
+
+  <label>기존 방송 관리자 주소 (선택)</label>
+
   <input id="adminUrl"
     placeholder="https://.../admin-v89.html">
 
-  <label>방송 오버레이 주소</label>
+  <label>기존 방송 오버레이 주소 (선택)</label>
+
   <input id="overlayUrl"
     placeholder="https://.../overlay-v89.html">
 
-  <label>전체 채팅창 주소</label>
+  <label>기존 전체 채팅창 주소 (선택)</label>
+
   <input id="chatUrl"
     placeholder="https://.../all-chat.html">
 
-  <label>OVERLAY_TOKEN</label>
+  <label>기존 채널 OVERLAY_TOKEN (선택)</label>
+
   <input id="overlayToken"
     type="password"
-    autocomplete="off"
-    placeholder="기존 채널 오버레이 토큰">
-
-  <p class="note">
-    토큰과 채널 설정은 현재 브라우저에 저장됩니다.
-    공용 컴퓨터에서는 토큰을 저장하지 마세요.
-  </p>
+    autocomplete="off">
 
   <div class="row">
 
@@ -379,24 +560,8 @@ footer {
 
 </section>
 
-<section class="panel">
-
-  <div class="panel-title">
-    방송 진행 순서
-  </div>
-
-  <div class="note">
-    ① 프리즘에서 방송할 유튜브 채널 선택<br>
-    ② 유튜브 라이브 방송 시작<br>
-    ③ 멀티채널 관리자에서 동일한 채널 선택<br>
-    ④ 방송 관리자 열기<br>
-    ⑤ 유튜브 방송 연결 후 진행
-  </div>
-
-</section>
-
 <footer>
-  JIPCHAT MULTI SYSTEM V1.0
+  JIPCHAT MULTI SYSTEM V1.1
 </footer>
 
 </div>
@@ -406,35 +571,41 @@ footer {
 const $ = id =>
   document.getElementById(id);
 
+const SERVER =
+  'https://jipchat-multi-server.jkm4088.workers.dev';
+
 const STORAGE_KEY =
   'jipchat-multi-channels-v1';
 
 const SELECT_KEY =
   'jipchat-multi-selected-v1';
 
+const TOKEN_KEY =
+  'jipchat-multi-server-token';
+
 const defaultChannels = [
 
   {
-    id: 'channel01',
-    name: '집게를 찾는 사람들',
-    youtubeUrl: '',
-    adminUrl: '',
-    overlayUrl: '',
-    chatUrl: '',
-    token: ''
+    id:'channel01',
+    name:'집게를 찾는 사람들',
+    youtubeUrl:'',
+    adminUrl:'',
+    overlayUrl:'',
+    chatUrl:'',
+    token:''
   },
 
   {
-    id: 'channel02',
-    name: '신규 유튜브 채널',
-    youtubeUrl: '',
+    id:'channel02',
+    name:'신규 유튜브 채널',
+    youtubeUrl:'',
     adminUrl:
       'https://jkm4077-tech.github.io/jipchat-02/admin-v89.html',
     overlayUrl:
       'https://jkm4077-tech.github.io/jipchat-02/overlay-v89.html?v=9072',
     chatUrl:
       'https://jkm4077-tech.github.io/jipchat-02/all-chat.html?v=9073&size=16&avatar=28&bg=0',
-    token: ''
+    token:''
   }
 ];
 
@@ -456,10 +627,33 @@ try {
 }
 
 let selectedId =
-  localStorage.getItem(SELECT_KEY) ||
-  'channel02';
+  localStorage.getItem(SELECT_KEY)
+  || 'channel02';
 
 let editingId = null;
+
+let editingProfile = '';
+
+let editorGeneration = 0;
+
+let busy = false;
+
+let broadcastGeneration = 0;
+
+let live = null;
+
+let chatTimer = null;
+
+let chatGeneration = 0;
+
+let chatPage = '';
+
+let chatRunning = false;
+
+let seen = new Set();
+
+$('multiToken').value =
+  localStorage.getItem(TOKEN_KEY) || '';
 
 function current() {
 
@@ -486,6 +680,159 @@ function status(message) {
   $('status').textContent = message;
 }
 
+async function api(body) {
+
+  const token =
+    $('multiToken').value.trim();
+
+  if (!token) {
+
+    throw Error(
+      '멀티채널 전용 토큰을 입력하세요.'
+    );
+  }
+
+  const controller =
+    new AbortController();
+
+  const timeout = setTimeout(
+    () => controller.abort(),
+    20000
+  );
+
+  try {
+
+    const response = await fetch(
+      SERVER,
+      {
+
+        method:'POST',
+
+        headers:{
+          'Content-Type':'application/json',
+          'Authorization':'Bearer ' + token
+        },
+
+        body:JSON.stringify(body),
+
+        cache:'no-store',
+
+        signal:controller.signal
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || data.error) {
+
+      throw Error(
+        data.error ||
+        'HTTP ' + response.status
+      );
+    }
+
+    return data;
+
+  } finally {
+
+    clearTimeout(timeout);
+  }
+}
+
+$('saveToken').onclick = () => {
+
+  const token =
+    $('multiToken').value.trim();
+
+  if (!token) {
+
+    $('serverStatus').textContent =
+      '토큰을 입력하세요.';
+
+    return;
+  }
+
+  localStorage.setItem(
+    TOKEN_KEY,
+    token
+  );
+
+  $('serverStatus').textContent =
+    '현재 브라우저에 토큰 저장 완료';
+};
+
+$('testServer').onclick = async () => {
+
+  try {
+
+    $('serverStatus').textContent =
+      '서버 연결 확인 중...';
+
+    await api({action:'ping'});
+
+    $('serverStatus').textContent =
+      '✅ 멀티채널 서버 인증 성공';
+
+  } catch (error) {
+
+    $('serverStatus').textContent =
+      '연결 실패: ' + error.message;
+  }
+};
+
+function normalizeYoutube(value) {
+
+  let text =
+    String(value || '').trim();
+
+  if (!text) return '';
+
+  if (text.startsWith('@')) {
+
+    return 'https://www.youtube.com/' + text;
+  }
+
+  if (/^UC[A-Za-z0-9_-]{22}$/.test(text)) {
+
+    return 'https://www.youtube.com/channel/' + text;
+  }
+
+  if (/^(www\.|m\.)?youtube\.com\//i.test(text)) {
+
+    text = 'https://' + text;
+  }
+
+  const url = new URL(text);
+
+  if (
+    url.protocol !== 'https:' ||
+    ![
+      'youtube.com',
+      'www.youtube.com',
+      'm.youtube.com'
+    ].includes(url.hostname)
+  ) {
+
+    throw Error('올바른 유튜브 채널 주소를 입력하세요.');
+  }
+
+  return url.href;
+}
+
+function safeUrl(value) {
+
+  if (!value) return '';
+
+  const url = new URL(value);
+
+  if (url.protocol !== 'https:') {
+
+    throw Error('HTTPS 주소만 등록할 수 있습니다.');
+  }
+
+  return url.href;
+}
+
 function render() {
 
   const list = $('channelList');
@@ -497,18 +844,16 @@ function render() {
     selectedId = channels[0].id;
   }
 
-  for (const channel of channels) {
+  for (const c of channels) {
 
     const card =
       document.createElement('div');
 
     card.className =
       'channel' +
-      (
-        selectedId === channel.id
-          ? ' selected'
-          : ''
-      );
+      (c.id === selectedId
+        ? ' selected'
+        : '');
 
     const top =
       document.createElement('div');
@@ -516,11 +861,26 @@ function render() {
     top.className = 'channel-top';
 
     const icon =
-      document.createElement('div');
+      document.createElement(
+        c.profileImageUrl ? 'img' : 'div'
+      );
 
-    icon.className = 'youtube';
+    if (c.profileImageUrl) {
 
-    icon.textContent = '▶';
+      icon.className = 'avatar';
+
+      icon.src = c.profileImageUrl;
+
+      icon.alt = '';
+
+      icon.referrerPolicy = 'no-referrer';
+
+    } else {
+
+      icon.className = 'youtube';
+
+      icon.textContent = '▶';
+    }
 
     const info =
       document.createElement('div');
@@ -532,7 +892,7 @@ function render() {
 
     name.className = 'channel-name';
 
-    name.textContent = channel.name;
+    name.textContent = c.name;
 
     const sub =
       document.createElement('div');
@@ -540,9 +900,9 @@ function render() {
     sub.className = 'channel-id';
 
     sub.textContent =
-      channel.adminUrl
-        ? '관리자 주소 등록 완료'
-        : '관리자 설정 필요';
+      c.youtubeId
+        ? '유튜브 채널 확인 완료'
+        : '채널 정보 검색 필요';
 
     info.append(name, sub);
 
@@ -552,7 +912,7 @@ function render() {
     label.className = 'active-label';
 
     label.textContent =
-      selectedId === channel.id
+      c.id === selectedId
         ? '선택됨'
         : '선택';
 
@@ -562,15 +922,24 @@ function render() {
 
     card.onclick = () => {
 
-      selectedId = channel.id;
+      if (selectedId === c.id) return;
+
+      if (
+        live &&
+        !confirm(
+          '현재 방송 연결을 중지하고 채널을 변경할까요?'
+        )
+      ) return;
+
+      disconnectLive();
+
+      selectedId = c.id;
 
       save();
 
       render();
 
-      status(
-        channel.name + ' 채널 선택 완료'
-      );
+      status(c.name + ' 선택 완료');
     };
 
     list.appendChild(card);
@@ -579,93 +948,149 @@ function render() {
   const c = current();
 
   $('selectedName').textContent =
-    c ? c.name : '채널을 추가하세요';
+    c?.name || '채널을 추가하세요';
 
-  $('openAdmin').disabled =
-    !c?.adminUrl;
-
-  $('openOverlay').disabled =
-    !c?.overlayUrl;
-
-  $('openChat').disabled =
-    !c?.chatUrl;
-
-  $('copyOverlay').disabled =
-    !c?.overlayUrl;
-
-  $('copyChat').disabled =
-    !c?.chatUrl;
+  $('resolveSelected').disabled = !c;
 
   $('editChannel').disabled = !c;
 
   $('deleteChannel').disabled = !c;
 
+  $('autoConnect').disabled = !c;
+
+  $('manualConnect').disabled = !c;
+
+  $('openAdmin').disabled = !c?.adminUrl;
+
+  $('openOverlay').disabled = !c?.overlayUrl;
+
+  $('openChat').disabled = !c?.chatUrl;
+
+  $('copyOverlay').disabled = !c?.overlayUrl;
+
+  $('copyChat').disabled = !c?.chatUrl;
+
   save();
 }
 
-function edit(channel) {
+function edit(c) {
 
-  editingId = channel?.id || null;
+  editorGeneration++;
+
+  editingId = c?.id || null;
+
+  editingProfile =
+    c?.profileImageUrl || '';
 
   $('editor').hidden = false;
 
   $('editorTitle').textContent =
-    channel ? '채널 설정' : '새 채널 추가';
-
-  $('channelName').value =
-    channel?.name || '';
+    c ? '채널 설정' : '새 채널 추가';
 
   $('youtubeUrl').value =
-    channel?.youtubeUrl || '';
+    c?.youtubeUrl || '';
+
+  $('youtubeId').value =
+    c?.youtubeId || '';
+
+  $('channelName').value =
+    c?.name || '';
 
   $('adminUrl').value =
-    channel?.adminUrl || '';
+    c?.adminUrl || '';
 
   $('overlayUrl').value =
-    channel?.overlayUrl || '';
+    c?.overlayUrl || '';
 
   $('chatUrl').value =
-    channel?.chatUrl || '';
+    c?.chatUrl || '';
 
   $('overlayToken').value =
-    channel?.token || '';
+    c?.token || '';
+
+  $('lookupStatus').textContent = '';
 
   $('editor').scrollIntoView({
-    behavior: 'smooth'
+    behavior:'smooth'
   });
 }
 
-function validateUrl(value) {
+$('youtubeUrl').oninput = () => {
 
-  if (!value) return '';
+  editorGeneration++;
 
-  const url = new URL(value);
+  $('youtubeId').value = '';
 
-  if (url.protocol !== 'https:') {
-
-    throw Error(
-      'HTTPS 주소만 등록할 수 있습니다.'
-    );
-  }
-
-  return url.href;
-}
-
-$('addChannel').onclick = () => {
-
-  edit(null);
+  editingProfile = '';
 };
 
-$('editChannel').onclick = () => {
+$('addChannel').onclick =
+  () => edit(null);
 
-  if (current()) edit(current());
-};
+$('editChannel').onclick =
+  () => edit(current());
 
 $('cancelEdit').onclick = () => {
+
+  editorGeneration++;
 
   $('editor').hidden = true;
 
   editingId = null;
+};
+
+$('lookupChannel').onclick = async () => {
+
+  const generation = ++editorGeneration;
+
+  try {
+
+    const url = normalizeYoutube(
+      $('youtubeUrl').value
+    );
+
+    if (!url) {
+
+      throw Error(
+        '유튜브 주소 또는 @핸들을 입력하세요.'
+      );
+    }
+
+    $('lookupStatus').textContent =
+      '유튜브 채널 검색 중...';
+
+    const data = await api({
+
+      action:'channelInfo',
+
+      channelUrl:url
+    });
+
+    if (generation !== editorGeneration)
+      return;
+
+    $('youtubeUrl').value = url;
+
+    $('youtubeId').value =
+      data.channelId;
+
+    $('channelName').value =
+      data.name;
+
+    editingProfile =
+      data.profileImageUrl || '';
+
+    $('lookupStatus').textContent =
+      '✅ 채널 확인 완료: ' + data.name;
+
+  } catch (error) {
+
+    if (generation !== editorGeneration)
+      return;
+
+    $('lookupStatus').textContent =
+      '검색 실패: ' + error.message;
+  }
 };
 
 $('saveChannel').onclick = () => {
@@ -677,10 +1102,15 @@ $('saveChannel').onclick = () => {
 
     if (!name) {
 
-      throw Error(
-        '채널 이름을 입력하세요.'
-      );
+      throw Error('채널 이름을 입력하세요.');
     }
+
+    if (
+      live &&
+      !confirm(
+        '설정을 저장하기 전에 방송 연결을 중지할까요?'
+      )
+    ) return;
 
     const data = {
 
@@ -690,19 +1120,25 @@ $('saveChannel').onclick = () => {
 
       name,
 
-      youtubeUrl: validateUrl(
-        $('youtubeUrl').value.trim()
+      youtubeUrl:normalizeYoutube(
+        $('youtubeUrl').value
       ),
 
-      adminUrl: validateUrl(
+      youtubeId:
+        $('youtubeId').value,
+
+      profileImageUrl:
+        editingProfile,
+
+      adminUrl:safeUrl(
         $('adminUrl').value.trim()
       ),
 
-      overlayUrl: validateUrl(
+      overlayUrl:safeUrl(
         $('overlayUrl').value.trim()
       ),
 
-      chatUrl: validateUrl(
+      chatUrl:safeUrl(
         $('chatUrl').value.trim()
       ),
 
@@ -710,10 +1146,11 @@ $('saveChannel').onclick = () => {
         $('overlayToken').value.trim()
     };
 
-    const index =
-      channels.findIndex(
-        c => c.id === data.id
-      );
+    const index = channels.findIndex(
+      c => c.id === data.id
+    );
+
+    disconnectLive();
 
     if (index >= 0) {
 
@@ -725,6 +1162,8 @@ $('saveChannel').onclick = () => {
     }
 
     selectedId = data.id;
+
+    editorGeneration++;
 
     $('editor').hidden = true;
 
@@ -738,7 +1177,57 @@ $('saveChannel').onclick = () => {
 
   } catch (error) {
 
-    alert(error.message);
+    $('lookupStatus').textContent =
+      error.message;
+  }
+};
+
+$('resolveSelected').onclick = async () => {
+
+  const c = current();
+
+  if (!c) return;
+
+  if (!c.youtubeUrl && !c.youtubeId) {
+
+    edit(c);
+
+    $('lookupStatus').textContent =
+      '유튜브 주소를 입력하세요.';
+
+    return;
+  }
+
+  try {
+
+    status('채널 정보 검색 중...');
+
+    const data = await api({
+
+      action:'channelInfo',
+
+      channelUrl:
+        c.youtubeId || c.youtubeUrl
+    });
+
+    if (current() !== c) return;
+
+    c.youtubeId = data.channelId;
+
+    c.name = data.name;
+
+    c.profileImageUrl =
+      data.profileImageUrl || '';
+
+    save();
+
+    render();
+
+    status('✅ 유튜브 채널 검색 성공');
+
+  } catch (error) {
+
+    status(error.message);
   }
 };
 
@@ -750,39 +1239,443 @@ $('deleteChannel').onclick = () => {
 
   if (!confirm(
     c.name +
-    ' 채널을 목록에서 삭제할까요?\n' +
-    '기존 방송 서버 및 후원 기록은 삭제되지 않습니다.'
+    ' 채널을 목록에서 삭제할까요?'
   )) return;
+
+  disconnectLive();
 
   channels = channels.filter(
     item => item.id !== c.id
   );
 
-  selectedId = channels[0]?.id || '';
+  selectedId =
+    channels[0]?.id || '';
 
   save();
 
   render();
 
-  status('채널 목록에서 삭제했습니다.');
+  status('채널 목록에서 삭제 완료');
 };
+
+function stopChat() {
+
+  chatGeneration++;
+
+  chatRunning = false;
+
+  clearTimeout(chatTimer);
+
+  chatTimer = null;
+
+  $('chatStatus').textContent =
+    '채팅 수신 중지';
+}
+
+function disconnectLive() {
+
+  broadcastGeneration++;
+
+  stopChat();
+
+  live = null;
+
+  chatPage = '';
+
+  seen.clear();
+
+  $('testChat').replaceChildren();
+
+  $('liveInfo').hidden = true;
+
+  $('videoUrl').value = '';
+
+  $('liveStatus').textContent =
+    '방송 연결 대기 중';
+}
+
+$('disconnect').onclick =
+  disconnectLive;
+
+async function connect(auto) {
+
+  if (busy) return;
+
+  const c = current();
+
+  if (!c) {
+
+    $('liveStatus').textContent =
+      '채널을 먼저 선택하세요.';
+
+    return;
+  }
+
+  const manualUrl =
+    $('videoUrl').value.trim();
+
+  if (!auto && !manualUrl) {
+
+    $('liveStatus').textContent =
+      '방송 주소를 입력하세요.';
+
+    return;
+  }
+
+  stopChat();
+
+  live = null;
+
+  $('liveInfo').hidden = true;
+
+  $('testChat').replaceChildren();
+
+  chatPage = '';
+
+  seen.clear();
+
+  busy = true;
+
+  const generation =
+    ++broadcastGeneration;
+
+  try {
+
+    $('liveStatus').textContent =
+      '유튜브 방송 확인 중...';
+
+    if (!c.youtubeId) {
+
+      if (!c.youtubeUrl) {
+
+        throw Error(
+          '채널 주소를 먼저 등록하세요.'
+        );
+      }
+
+      const channel = await api({
+
+        action:'channelInfo',
+
+        channelUrl:c.youtubeUrl
+      });
+
+      if (
+        generation !== broadcastGeneration ||
+        current() !== c
+      ) return;
+
+      c.youtubeId = channel.channelId;
+
+      c.name = channel.name;
+
+      c.profileImageUrl =
+        channel.profileImageUrl || '';
+
+      save();
+
+      render();
+    }
+
+    const data = await api(
+
+      auto
+
+        ? {
+
+            action:'autoConnect',
+
+            channelId:c.youtubeId
+          }
+
+        : {
+
+            action:'connect',
+
+            channelId:c.youtubeId,
+
+            videoUrl:manualUrl
+          }
+    );
+
+    if (
+      generation !== broadcastGeneration ||
+      current() !== c
+    ) return;
+
+    if (
+      !data.liveChatId ||
+      data.channelId !== c.youtubeId
+    ) {
+
+      throw Error(
+        '선택한 채널의 방송을 확인하지 못했습니다.'
+      );
+    }
+
+    live = data;
+
+    $('liveTitle').textContent =
+      data.title || '라이브 방송';
+
+    $('liveChannel').textContent =
+      '채널: ' + data.channelName;
+
+    $('liveVideo').textContent =
+      '방송 ID: ' + data.videoId;
+
+    $('videoUrl').value =
+      data.broadcastUrl || manualUrl;
+
+    $('liveInfo').hidden = false;
+
+    $('liveStatus').textContent =
+      '✅ 방송 연결 성공';
+
+  } catch (error) {
+
+    if (generation !== broadcastGeneration)
+      return;
+
+    $('liveStatus').textContent =
+      '방송 연결 실패: ' + error.message;
+
+  } finally {
+
+    busy = false;
+  }
+}
+
+$('autoConnect').onclick =
+  () => connect(true);
+
+$('manualConnect').onclick =
+  () => connect(false);
+
+function addChat(message) {
+
+  if (!message.id || seen.has(message.id))
+    return;
+
+  seen.add(message.id);
+
+  const row =
+    document.createElement('div');
+
+  row.className = 'chat-message';
+
+  if (message.profileImageUrl) {
+
+    const img =
+      document.createElement('img');
+
+    img.className = 'chat-avatar';
+
+    img.src = message.profileImageUrl;
+
+    img.alt = '';
+
+    img.referrerPolicy = 'no-referrer';
+
+    row.appendChild(img);
+  }
+
+  const content =
+    document.createElement('div');
+
+  const name =
+    document.createElement('span');
+
+  name.className = 'chat-name';
+
+  name.textContent =
+    message.name || '시청자';
+
+  if (message.isOwner) {
+
+    name.style.color = '#ffd600';
+
+  } else if (message.isModerator) {
+
+    name.style.color = '#5eaaff';
+
+  } else if (message.isMember) {
+
+    name.style.color = '#41d997';
+  }
+
+  const text =
+    document.createElement('span');
+
+  text.textContent =
+    message.text || '';
+
+  content.append(name, text);
+
+  row.appendChild(content);
+
+  $('testChat').appendChild(row);
+
+  while ($('testChat').children.length > 30) {
+
+    $('testChat').firstElementChild.remove();
+  }
+
+  while (seen.size > 3000) {
+
+    seen.delete(seen.values().next().value);
+  }
+
+  $('testChat').scrollTop =
+    $('testChat').scrollHeight;
+}
+
+async function pollChat(generation) {
+
+  if (
+    generation !== chatGeneration ||
+    !chatRunning ||
+    !live
+  ) return;
+
+  let delay = 10000;
+
+  try {
+
+    const data = await api({
+
+      action:'allChat',
+
+      liveChatId:live.liveChatId,
+
+      pageToken:chatPage
+    });
+
+    if (
+      generation !== chatGeneration ||
+      !chatRunning
+    ) return;
+
+    for (const message of data.messages || []) {
+
+      addChat(message);
+    }
+
+    chatPage =
+      data.nextPageToken || chatPage;
+
+    delay = Math.max(
+
+      10000,
+
+      Number(data.pollingIntervalMillis)
+        || 10000
+    );
+
+    $('chatStatus').textContent =
+      '✅ 전체 채팅 정상 연결 · 수신 ' +
+      (data.messages || []).length +
+      '개';
+
+    if (data.offlineAt) {
+
+      stopChat();
+
+      $('chatStatus').textContent =
+        '방송이 종료되었습니다.';
+
+      return;
+    }
+
+  } catch (error) {
+
+    if (generation !== chatGeneration)
+      return;
+
+    const message = error.message;
+
+    $('chatStatus').textContent =
+      '채팅 오류: ' + message;
+
+    if (
+      /no longer live|liveChatEnded|quotaExceeded/i
+        .test(message)
+    ) {
+
+      chatRunning = false;
+
+      return;
+    }
+
+    delay = 30000;
+  }
+
+  if (
+    generation === chatGeneration &&
+    chatRunning
+  ) {
+
+    chatTimer = setTimeout(
+
+      () => pollChat(generation),
+
+      delay
+    );
+  }
+}
+
+$('startChat').onclick = () => {
+
+  if (!live) {
+
+    $('chatStatus').textContent =
+      '방송을 먼저 연결하세요.';
+
+    return;
+  }
+
+  if (chatRunning) return;
+
+  chatRunning = true;
+
+  const generation =
+    ++chatGeneration;
+
+  $('chatStatus').textContent =
+    '전체 채팅 연결 중...';
+
+  pollChat(generation);
+};
+
+$('stopChat').onclick =
+  stopChat;
 
 function buildUrl(key) {
 
   const c = current();
 
-  if (!c || !c[key]) {
+  if (!c?.[key]) {
 
     throw Error(
-      '채널 설정에서 주소를 등록하세요.'
+      '기존 방송 시스템 주소를 등록하세요.'
     );
   }
 
   const url = new URL(
-    validateUrl(c[key])
+    safeUrl(c[key])
   );
 
   if (key !== 'adminUrl' && c.token) {
+
+    if (
+      url.origin !==
+      'https://jkm4077-tech.github.io'
+    ) {
+
+      throw Error(
+        '기존 토큰은 본인 GitHub Pages 주소에만 전달할 수 있습니다.'
+      );
+    }
 
     url.searchParams.set(
       'token',
@@ -799,7 +1692,7 @@ function buildUrl(key) {
   ) {
 
     throw Error(
-      '채널 설정에서 오버레이 토큰을 입력하세요.'
+      '기존 채널 토큰을 등록하세요.'
     );
   }
 
@@ -810,11 +1703,12 @@ function openPage(key) {
 
   try {
 
-    const url = buildUrl(key);
-
     window.open(
-      url,
+
+      buildUrl(key),
+
       '_blank',
+
       'noopener,noreferrer'
     );
 
@@ -828,36 +1722,32 @@ async function copyPage(key) {
 
   try {
 
-    const url = buildUrl(key);
-
     await navigator.clipboard.writeText(
-      url
+      buildUrl(key)
     );
 
     status('주소 복사 완료');
 
   } catch (error) {
 
-    status(
-      '복사 실패: ' + error.message
-    );
+    status(error.message);
   }
 }
 
-$('openAdmin').onclick = () =>
-  openPage('adminUrl');
+$('openAdmin').onclick =
+  () => openPage('adminUrl');
 
-$('openOverlay').onclick = () =>
-  openPage('overlayUrl');
+$('openOverlay').onclick =
+  () => openPage('overlayUrl');
 
-$('openChat').onclick = () =>
-  openPage('chatUrl');
+$('openChat').onclick =
+  () => openPage('chatUrl');
 
-$('copyOverlay').onclick = () =>
-  copyPage('overlayUrl');
+$('copyOverlay').onclick =
+  () => copyPage('overlayUrl');
 
-$('copyChat').onclick = () =>
-  copyPage('chatUrl');
+$('copyChat').onclick =
+  () => copyPage('chatUrl');
 
 render();
 
