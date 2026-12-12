@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -6,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
 
-<title>JIPCHAT MULTI V1.2</title>
+<title>JIPCHAT MULTI V1.3</title>
 
 <style>
 :root{
@@ -290,7 +289,7 @@ footer{
 <header>
   <div class="logo">
     JIPCHAT MULTI
-    <span class="version">V1.2</span>
+    <span class="version">V1.3</span>
   </div>
 
   <div class="subtitle">
@@ -510,6 +509,28 @@ footer{
 </section>
 
 <section class="panel">
+  <div class="panel-title">특정 시청자 채팅 관리</div>
+  <div id="targetInfo" class="status">시청자 선택 대기 중</div>
+  <label>유튜브 @핸들 또는 채널 주소 / ID</label>
+  <input id="targetInput" placeholder="@유튜브핸들">
+  <div class="row">
+    <button id="selectTarget" class="primary">시청자 지정</button>
+    <button id="clearTarget" class="red">선택 해제</button>
+    <button id="refreshTarget">새로 확인</button>
+  </div>
+  <p class="note">아래 전체 채팅 수신 시작을 누른 뒤 원하는 시청자의 선택 버튼을 눌러도 됩니다.</p>
+  <div id="targetStatus" class="status"></div>
+  <label>특정 채팅 글씨 크기</label><input id="targetSize" type="number" min="10" max="80" value="16">
+  <label>특정 채팅 프로필 크기</label><input id="targetAvatar" type="number" min="0" max="100" value="28">
+  <label>특정 채팅 배경 불투명도</label><input id="targetBg" type="number" min="0" max="100" value="0">
+  <label>프리즘 고정 특정 채팅 주소</label><input id="targetUrl" type="password" readonly>
+  <div class="row"><button id="makeTargetUrl" class="primary">고정 주소 생성</button><button id="copyTargetUrl" class="green">주소 복사</button></div>
+  <button id="openTargetUrl" class="full" style="margin-top:10px">특정 채팅창 열기</button>
+  <div id="targetUrlStatus" class="status"></div>
+  <p class="note">target-chat.html 배포 후 사용 가능합니다. 주소에는 읽기 전용 토큰만 포함됩니다.</p>
+</section>
+
+<section class="panel">
 
   <div class="panel-title">
     전체 채팅 연결 테스트
@@ -631,7 +652,7 @@ footer{
 </section>
 
 <footer>
-  JIPCHAT MULTI SYSTEM V1.2
+  JIPCHAT MULTI SYSTEM V1.3
 </footer>
 
 </div>
@@ -859,7 +880,15 @@ async function guard(fn, errorBox){
 
 function showSharedState(data){
 
+  const previous = sharedState?.updatedAt;
   sharedState = data;
+  if (previous !== data?.updatedAt) {
+    targetRefreshGeneration++;
+    $('targetInfo').textContent = '시청자 정보 확인 필요';
+    if ($('multiToken').value.trim()) refreshTargetState().catch(e => {
+      $('targetStatus').textContent = '조회 오류: ' + e.message;
+    });
+  }
 
   $('syncInfo').textContent =
     data?.active
@@ -989,6 +1018,7 @@ $('saveToken').onclick = () => {
   );
 
   $('fixedChatUrl').value = '';
+  $('targetUrl').value = '';
 
   $('serverStatus').textContent =
     '현재 브라우저에 토큰 저장 완료';
@@ -1013,6 +1043,7 @@ $('testServer').onclick = () =>
     }
 
     await restore();
+    await refreshTargetState();
 
     if($('readToken').value.trim()){
 
@@ -1030,8 +1061,9 @@ $('testServer').onclick = () =>
         action:'getBroadcast'
       },true);
 
+      await api({action:'getTarget'},true);
       $('serverStatus').textContent =
-        '✅ 관리자 인증 · D1 · 읽기 토큰 연결 성공';
+        '✅ 관리자 인증 · D1 · 읽기 토큰 · 특정 채팅 연결 성공';
 
     }else{
 
@@ -1301,6 +1333,7 @@ function render(){
   $('readToken').disabled = busy;
 
   $('startChat').disabled = busy;
+  for (const id of ['selectTarget','clearTarget','refreshTarget']) $(id).disabled = busy;
 
   $('openAdmin').disabled =
     !c?.adminUrl;
@@ -1975,6 +2008,14 @@ function addChat(message){
   content.append(name,text);
 
   row.appendChild(content);
+  if (/^UC[A-Za-z0-9_-]{22}$/.test(message.channelId || '')) {
+    const select = document.createElement('button');
+    select.textContent = '선택';
+    select.style.cssText = 'margin-left:auto;padding:6px 10px;flex-shrink:0';
+    const revision = sharedState?.updatedAt;
+    select.onclick = () => chooseTarget({targetChannelId:message.channelId,targetName:message.name,profileImageUrl:message.profileImageUrl},revision);
+    row.appendChild(select);
+  }
 
   $('testChat').appendChild(row);
 
@@ -2238,6 +2279,82 @@ $('copyOverlay').onclick =
 
 $('copyChat').onclick =
   ()=>copyLegacy('chatUrl');
+
+// V1.3 특정 시청자 관리
+let targetRefreshGeneration = 0;
+const TARGET_STYLE_KEY = 'jipchat-multi-target-style';
+try {
+  const t = JSON.parse(localStorage.getItem(TARGET_STYLE_KEY) || '{}');
+  $('targetSize').value = t.size ?? 16;
+  $('targetAvatar').value = t.avatar ?? 28;
+  $('targetBg').value = t.bg ?? 0;
+} catch {}
+function showTarget(data) {
+  const el = $('targetInfo');
+  el.replaceChildren();
+  if (!data.active) { el.textContent = '채팅 대기 중 · 선택된 시청자 없음'; return; }
+  if (data.profileImageUrl && /^https:\/\//i.test(data.profileImageUrl)) {
+    const img = document.createElement('img');
+    img.className = 'avatar'; img.src = data.profileImageUrl;
+    img.alt = ''; img.referrerPolicy = 'no-referrer';
+    img.style.verticalAlign = 'middle'; img.style.marginRight = '10px'; el.append(img);
+  }
+  const name = document.createElement('strong');
+  name.textContent = '현재 선택: ' + data.targetName; el.append(name);
+}
+async function refreshTargetState() {
+  const generation = ++targetRefreshGeneration;
+  const data = await api({action:'getTarget'});
+  if (generation === targetRefreshGeneration) showTarget(data);
+  return data;
+}
+function chooseTarget(input, expectedRevision) {
+  return guard(async () => {
+    const state = await getSharedState();
+    if (!state.active) throw Error('먼저 방송을 연결하세요.');
+    if (expectedRevision !== undefined && expectedRevision !== state.updatedAt) throw Error('방송이 변경되었습니다. 채팅을 다시 수신하세요.');
+    if (!live || live.liveChatId !== state.liveChatId || current()?.youtubeId !== state.channelId) throw Error('현재 방송 정보를 다시 불러오세요.');
+    const data = await api({action:'setTarget', ...input, expectedBroadcastUpdatedAt:state.updatedAt});
+    targetRefreshGeneration++; showTarget(data);
+    $('targetStatus').textContent = '✅ 특정 시청자 선택 완료: ' + data.targetName;
+  }, 'targetStatus');
+}
+$('selectTarget').onclick = () => {
+  const value = $('targetInput').value.trim();
+  if (!value) { $('targetStatus').textContent = '시청자 핸들 또는 채널 주소를 입력하세요.'; return; }
+  chooseTarget({targetChannelId:value});
+};
+$('clearTarget').onclick = () => guard(async () => {
+  const state = await getSharedState();
+  const data = await api({action:'clearTarget',expectedBroadcastUpdatedAt:state.updatedAt});
+  targetRefreshGeneration++; showTarget(data);
+  $('targetStatus').textContent = '✅ 시청자 선택 해제 완료';
+},'targetStatus');
+$('refreshTarget').onclick = () => guard(async () => {
+  await refreshTargetState(); $('targetStatus').textContent = '✅ 시청자 정보 확인 완료';
+},'targetStatus');
+function buildTargetUrl() {
+  const reader = $('readToken').value.trim();
+  if (!reader || reader === $('multiToken').value.trim()) throw Error('별도의 READ_TOKEN을 입력하세요.');
+  const style = {size:numberValue('targetSize',10,80,16),avatar:numberValue('targetAvatar',0,100,28),bg:numberValue('targetBg',0,100,0)};
+  localStorage.setItem(TARGET_STYLE_KEY,JSON.stringify(style));
+  const url = new URL('target-chat.html',location.href);
+  url.search = new URLSearchParams({v:'1301',...style}).toString();
+  url.hash = new URLSearchParams({token:reader}).toString();
+  return url.href;
+}
+$('makeTargetUrl').onclick = () => {
+  try { $('targetUrl').value = buildTargetUrl(); $('targetUrlStatus').textContent = '✅ 고정 특정 채팅 주소 생성 완료'; }
+  catch(e) { $('targetUrlStatus').textContent = e.message; }
+};
+$('copyTargetUrl').onclick = async () => {
+  try { const url = buildTargetUrl(); $('targetUrl').value = url; await navigator.clipboard.writeText(url); $('targetUrlStatus').textContent = '✅ 주소 복사 완료'; }
+  catch(e) { $('targetUrlStatus').textContent = e.message; }
+};
+$('openTargetUrl').onclick = () => {
+  try { window.open(buildTargetUrl(),'_blank','noopener,noreferrer'); }
+  catch(e) { $('targetUrlStatus').textContent = e.message; }
+};
 
 render();
 
