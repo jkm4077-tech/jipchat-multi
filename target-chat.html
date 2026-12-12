@@ -1,0 +1,1022 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+
+<title>JIPCHAT MULTI TARGET CHAT V1.3</title>
+
+<style>
+
+:root{
+  --font-size:16px;
+  --avatar-size:28px;
+  --background-opacity:0;
+}
+
+*{
+  box-sizing:border-box;
+}
+
+html,body{
+  margin:0;
+  padding:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+
+  background:transparent;
+
+  font-family:
+    Arial,
+    "Malgun Gothic",
+    sans-serif;
+}
+
+#wrap{
+  position:fixed;
+  inset:0;
+
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+
+  padding:8px;
+
+  background:
+    rgba(0,0,0,var(--background-opacity));
+}
+
+#chat{
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  gap:8px;
+
+  width:100%;
+  max-height:100%;
+  overflow:hidden;
+}
+
+.message{
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+
+  width:100%;
+  flex-shrink:0;
+
+  font-size:var(--font-size);
+  line-height:1.5;
+
+  color:#ffffff;
+
+  text-shadow:
+    1px 1px 2px #000,
+    -1px -1px 2px #000,
+    0 0 4px #000;
+
+  animation:appear .2s ease-out;
+}
+
+.avatar{
+  width:var(--avatar-size);
+  height:var(--avatar-size);
+
+  border-radius:50%;
+  object-fit:cover;
+
+  flex-shrink:0;
+}
+
+.content{
+  flex:1;
+  min-width:0;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+
+.name{
+  font-weight:700;
+  color:#dddddd;
+  margin-right:6px;
+}
+
+.owner{
+  color:#ffd600;
+}
+
+.moderator{
+  color:#5eaaff;
+}
+
+.member{
+  color:#41d997;
+}
+
+.badge{
+  display:inline-flex;
+  align-items:center;
+
+  font-size:.8em;
+  margin-right:5px;
+
+  vertical-align:middle;
+}
+
+.text{
+  color:#ffffff;
+  font-weight:600;
+  white-space:pre-wrap;
+}
+
+#debug{
+  position:fixed;
+  top:5px;
+  left:5px;
+  right:5px;
+
+  padding:10px;
+
+  background:rgba(0,0,0,.85);
+
+  color:#7effaa;
+
+  font-size:12px;
+  line-height:1.6;
+
+  border-radius:6px;
+
+  z-index:9999;
+
+  overflow-wrap:anywhere;
+}
+
+[hidden]{
+  display:none!important;
+}
+
+@keyframes appear{
+  from{
+    opacity:0;
+    transform:translateY(5px);
+  }
+
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="wrap">
+  <div id="chat"></div>
+</div>
+
+<div id="debug" hidden></div>
+
+<script>
+
+'use strict';
+
+const SERVER =
+  'https://jipchat-multi-server.jkm4088.workers.dev';
+
+const params =
+  new URLSearchParams(location.search);
+
+const hash =
+  new URLSearchParams(
+    location.hash.slice(1)
+  );
+
+const TOKEN = (
+  hash.get('token') ||
+  params.get('token') ||
+  ''
+).trim();
+
+const DEBUG =
+  params.get('debug') === '1';
+
+const PREVIEW =
+  params.get('preview') === '1';
+
+const $ = id =>
+  document.getElementById(id);
+
+function numberParam(
+  key,
+  fallback,
+  min,
+  max
+){
+
+  const raw = params.get(key);
+
+  if(raw === null || raw === ''){
+    return fallback;
+  }
+
+  const n = Number(raw);
+
+  if(!Number.isFinite(n)){
+    return fallback;
+  }
+
+  return Math.max(
+    min,
+    Math.min(max,n)
+  );
+}
+
+const fontSize =
+  numberParam('size',16,10,80);
+
+const avatarSize =
+  numberParam('avatar',28,0,100);
+
+const background =
+  numberParam('bg',0,0,100);
+
+const maxMessages =
+  Math.floor(
+    numberParam('max',8,1,30)
+  );
+
+document.documentElement.style.setProperty(
+  '--font-size',
+  fontSize+'px'
+);
+
+document.documentElement.style.setProperty(
+  '--avatar-size',
+  avatarSize+'px'
+);
+
+document.documentElement.style.setProperty(
+  '--background-opacity',
+  background/100
+);
+
+$('debug').hidden = !DEBUG;
+
+let target = null;
+
+let targetKey = '';
+
+let pageToken = '';
+
+let nextChatAt = 0;
+
+let generation = 0;
+
+let stopped = false;
+
+let stateTimer = null;
+
+let chatTimer = null;
+
+let stateController = null;
+
+let chatController = null;
+
+let seen = new Set();
+
+let offlineKey = '';
+
+let selectionStartedAt = 0;
+
+let stateStatus = '연결 대기 중';
+
+let chatStatus = '채팅 대기 중';
+
+function updateDebug(){
+
+  if(!DEBUG) return;
+
+  $('debug').textContent = [
+
+    'JIPCHAT TARGET CHAT V1.3',
+
+    '서버: '+stateStatus,
+
+    '방송: '+(
+      target?.broadcastActive
+        ? '연결됨'
+        : '대기 중'
+    ),
+
+    '선택 시청자: '+(
+      target?.targetName ||
+      '선택되지 않음'
+    ),
+
+    '채팅: '+chatStatus,
+
+    '글씨: '+fontSize+'px',
+
+    '프로필: '+avatarSize+'px',
+
+    '배경: '+background+'%'
+
+  ].join(' / ');
+}
+
+function clearMessages(){
+
+  $('chat').replaceChildren();
+
+  seen.clear();
+}
+
+function cancelChat(){
+
+  generation++;
+
+  clearTimeout(chatTimer);
+
+  chatTimer = null;
+
+  if(chatController){
+
+    chatController.abort();
+
+    chatController = null;
+  }
+}
+
+async function api(body,controller){
+
+  const timeout = setTimeout(
+    ()=>controller.abort(),
+    20000
+  );
+
+  try{
+
+    const response = await fetch(
+      SERVER,
+      {
+        method:'POST',
+
+        headers:{
+          'Content-Type':
+            'application/json',
+
+          'Authorization':
+            'Bearer '+TOKEN
+        },
+
+        body:JSON.stringify(body),
+
+        cache:'no-store',
+
+        signal:controller.signal
+      }
+    );
+
+    const data = await response.json();
+
+    if(!response.ok || data.error){
+
+      throw Error(
+        data.error ||
+        'HTTP '+response.status
+      );
+    }
+
+    return data;
+
+  }finally{
+
+    clearTimeout(timeout);
+  }
+}
+
+function makeTargetKey(data){
+
+  if(
+    !data?.active ||
+    !data.targetChannelId ||
+    !data.liveChatId
+  ){
+    return '';
+  }
+
+  return [
+    data.liveChatId,
+    data.targetChannelId,
+    data.updatedAt,
+    data.broadcastUpdatedAt
+  ].join(':');
+}
+
+function applyTarget(data){
+
+  const newKey =
+    makeTargetKey(data);
+
+  const changed =
+    targetKey !== newKey;
+
+  target = data;
+
+  if(changed){
+
+    cancelChat();
+
+    clearMessages();
+
+    pageToken = '';
+
+    offlineKey = '';
+
+    targetKey = newKey;
+
+    selectionStartedAt =
+      Number(data?.updatedAt) ||
+      Date.now();
+  }
+
+  if(!newKey){
+
+    cancelChat();
+
+    clearMessages();
+
+    pageToken = '';
+
+    chatStatus =
+      '시청자 선택 대기 중';
+
+  }else if(changed){
+
+    chatStatus =
+      data.targetName+' 채팅 연결 중';
+
+    scheduleChat();
+  }
+
+  updateDebug();
+}
+
+function addBadge(parent,symbol,title){
+
+  const badge =
+    document.createElement('span');
+
+  badge.className = 'badge';
+
+  badge.textContent = symbol;
+
+  badge.title = title;
+
+  parent.appendChild(badge);
+}
+
+function trimMessages(){
+
+  const chat = $('chat');
+
+  while(
+    chat.children.length > maxMessages
+  ){
+
+    chat.firstElementChild.remove();
+  }
+
+  while(
+    chat.children.length > 1 &&
+    chat.scrollHeight > $('wrap').clientHeight-16
+  ){
+
+    chat.firstElementChild.remove();
+  }
+
+  while(seen.size > 3000){
+
+    seen.delete(
+      seen.values().next().value
+    );
+  }
+}
+
+function addMessage(message){
+
+  if(
+    !message.id ||
+    seen.has(message.id)
+  ){
+    return;
+  }
+
+  // 서버 필터링 외에 화면에서도 재확인
+
+  if(
+    !PREVIEW &&
+    message.channelId !==
+      target?.targetChannelId
+  ){
+    return;
+  }
+
+  // 시청자 선택 이전의 채팅 제외
+
+  const published =
+    Date.parse(message.publishedAt || '');
+
+  if(
+    !PREVIEW &&
+    Number.isFinite(published) &&
+    published < selectionStartedAt
+  ){
+    return;
+  }
+
+  seen.add(message.id);
+
+  const row =
+    document.createElement('div');
+
+  row.className = 'message';
+
+  if(
+    avatarSize > 0 &&
+    /^https:\/\//i.test(
+      message.profileImageUrl || ''
+    )
+  ){
+
+    const avatar =
+      document.createElement('img');
+
+    avatar.className = 'avatar';
+
+    avatar.src =
+      message.profileImageUrl;
+
+    avatar.alt = '';
+
+    avatar.referrerPolicy =
+      'no-referrer';
+
+    avatar.onerror = ()=>{
+      avatar.remove();
+    };
+
+    row.appendChild(avatar);
+  }
+
+  const content =
+    document.createElement('div');
+
+  content.className = 'content';
+
+  const name =
+    document.createElement('span');
+
+  name.className = 'name';
+
+  name.textContent =
+    message.name || '시청자';
+
+  if(message.isOwner){
+
+    name.classList.add('owner');
+
+  }else if(message.isModerator){
+
+    name.classList.add('moderator');
+
+  }else if(message.isMember){
+
+    name.classList.add('member');
+  }
+
+  content.appendChild(name);
+
+  if(message.isOwner){
+
+    addBadge(
+      content,
+      '👑',
+      '채널 소유자'
+    );
+
+  }else if(message.isModerator){
+
+    addBadge(
+      content,
+      '🔧',
+      '관리자'
+    );
+  }
+
+  if(message.isMember){
+
+    addBadge(
+      content,
+      '💚',
+      '채널 멤버'
+    );
+  }
+
+  if(message.isVerified){
+
+    addBadge(
+      content,
+      '✔',
+      '인증된 채널'
+    );
+  }
+
+  const text =
+    document.createElement('span');
+
+  text.className = 'text';
+
+  text.textContent =
+    message.text || '';
+
+  content.appendChild(text);
+
+  row.appendChild(content);
+
+  $('chat').appendChild(row);
+
+  trimMessages();
+}
+
+function scheduleChat(){
+
+  if(
+    stopped ||
+    !targetKey ||
+    !target?.active ||
+    offlineKey === targetKey ||
+    chatController ||
+    chatTimer
+  ){
+    return;
+  }
+
+  const currentGeneration =
+    generation;
+
+  const delay = Math.max(
+    0,
+    nextChatAt-Date.now()
+  );
+
+  chatTimer = setTimeout(()=>{
+
+    chatTimer = null;
+
+    pollChat(currentGeneration);
+
+  },delay);
+}
+
+async function pollChat(
+  currentGeneration
+){
+
+  if(
+    stopped ||
+    generation !== currentGeneration ||
+    !target?.active ||
+    !targetKey
+  ){
+    return;
+  }
+
+  const requestedKey = targetKey;
+
+  const requestedTarget = target;
+
+  const controller =
+    new AbortController();
+
+  chatController = controller;
+
+  // API 호출은 최소 10초 간격 유지
+
+  nextChatAt =
+    Math.max(
+      nextChatAt,
+      Date.now()+10000
+    );
+
+  try{
+
+    const result = await api({
+
+      action:'targetChat',
+
+      liveChatId:
+        requestedTarget.liveChatId,
+
+      expectedTargetUpdatedAt:
+        requestedTarget.updatedAt,
+
+      pageToken
+
+    },controller);
+
+    const delay = Math.max(
+      10000,
+      Number(
+        result.pollingIntervalMillis
+      ) || 10000
+    );
+
+    nextChatAt = Math.max(
+      nextChatAt,
+      Date.now()+delay
+    );
+
+    if(
+      stopped ||
+      generation !== currentGeneration ||
+      requestedKey !== targetKey
+    ){
+      return;
+    }
+
+    if(result.target){
+
+      applyTarget(result.target);
+    }
+
+    if(
+      generation !== currentGeneration
+    ){
+      return;
+    }
+
+    if(!result.active){
+
+      clearMessages();
+
+      chatStatus =
+        '시청자 선택 대기 중';
+
+      return;
+    }
+
+    if(result.reset){
+
+      pageToken = '';
+
+      clearMessages();
+
+      chatStatus =
+        '시청자 정보 갱신 중';
+
+      return;
+    }
+
+    if(result.offlineAt){
+
+      offlineKey = targetKey;
+
+      clearMessages();
+
+      pageToken = '';
+
+      chatStatus = '방송 종료';
+
+      return;
+    }
+
+    for(
+      const message
+      of result.messages || []
+    ){
+
+      addMessage(message);
+    }
+
+    pageToken =
+      result.nextPageToken || pageToken;
+
+    chatStatus =
+      '정상 연결 · 수신 '+
+      (result.messages || []).length+
+      '개';
+
+  }catch(error){
+
+    if(
+      stopped ||
+      generation !== currentGeneration
+    ){
+      return;
+    }
+
+    clearMessages();
+
+    pageToken = '';
+
+    chatStatus =
+      '채팅 오류: '+error.message;
+
+    if(
+      /liveChatEnded|no longer live|live chat.*ended/i
+        .test(error.message)
+    ){
+
+      offlineKey = targetKey;
+
+      chatStatus = '방송 종료';
+
+    }else if(
+      /quota|dailyLimit/i.test(
+        error.message
+      )
+    ){
+
+      nextChatAt =
+        Date.now()+300000;
+
+      chatStatus =
+        '유튜브 API 할당량 확인 필요';
+
+    }else{
+
+      nextChatAt =
+        Date.now()+30000;
+    }
+
+  }finally{
+
+    if(chatController === controller){
+
+      chatController = null;
+    }
+
+    updateDebug();
+
+    scheduleChat();
+  }
+}
+
+async function pollState(){
+
+  if(stopped) return;
+
+  let delay = 3000;
+
+  const controller =
+    new AbortController();
+
+  stateController = controller;
+
+  try{
+
+    const data = await api({
+
+      action:'getTarget'
+
+    },controller);
+
+    if(stopped) return;
+
+    stateStatus = '정상 연결';
+
+    applyTarget(data);
+
+    scheduleChat();
+
+  }catch(error){
+
+    if(stopped) return;
+
+    stateStatus =
+      '연결 오류: '+error.message;
+
+    cancelChat();
+
+    clearMessages();
+
+    target = null;
+
+    targetKey = '';
+
+    pageToken = '';
+
+    chatStatus =
+      '연결 복구 대기 중';
+
+    delay = 10000;
+
+  }finally{
+
+    if(stateController === controller){
+
+      stateController = null;
+    }
+
+    updateDebug();
+
+    if(!stopped){
+
+      stateTimer = setTimeout(
+        pollState,
+        delay
+      );
+    }
+  }
+}
+
+function showPreview(){
+
+  stateStatus = '미리보기';
+
+  chatStatus = '미리보기';
+
+  const demo = [
+
+    {
+      id:'demo1',
+      name:'집게를 찾는 사람들',
+      text:'안녕하세요! 특정 채팅창 테스트입니다.',
+      isOwner:true
+    },
+
+    {
+      id:'demo2',
+      name:'집게를 찾는 사람들',
+      text:'오른쪽 인형부터 뽑아주세요!',
+      isOwner:true
+    },
+
+    {
+      id:'demo3',
+      name:'집게를 찾는 사람들',
+      text:'와! 성공했습니다!',
+      isOwner:true
+    }
+  ];
+
+  for(const message of demo){
+
+    addMessage(message);
+  }
+
+  updateDebug();
+}
+
+window.addEventListener(
+  'resize',
+  trimMessages
+);
+
+window.addEventListener(
+  'beforeunload',
+  ()=>{
+
+    stopped = true;
+
+    clearTimeout(stateTimer);
+
+    cancelChat();
+
+    if(stateController){
+
+      stateController.abort();
+    }
+  }
+);
+
+if(PREVIEW){
+
+  showPreview();
+
+}else if(!TOKEN){
+
+  stateStatus =
+    'READ_TOKEN을 입력하세요.';
+
+  chatStatus =
+    '인증 대기 중';
+
+  updateDebug();
+
+}else{
+
+  pollState();
+}
+
+</script>
+
+</body>
+</html>
