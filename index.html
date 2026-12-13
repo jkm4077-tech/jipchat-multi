@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
 
-<title>JIPCHAT MULTI V2.0.3 SMART LIVE</title>
+<title>JIPCHAT MULTI V2.0.4 SMART LIVE</title>
 
 <style>
 :root{
@@ -300,7 +300,7 @@ body.smart-mode .wrap>section.panel:not(.smart-keep):not(#editor){display:none}b
 <header>
   <div class="logo">
     JIPCHAT MULTI
-    <span class="version">V2.0.3 SMART LIVE</span>
+    <span class="version">V2.0.4 SMART LIVE</span>
   </div>
 
   <div class="subtitle">
@@ -643,7 +643,7 @@ body.smart-mode .wrap>section.panel:not(.smart-keep):not(#editor){display:none}b
 <p class="note">감사한 분, 첫 후원, 시그니처 오버레이 파일은 다음 단계에서 배포합니다. 디자인은 서버에 저장되므로 주소는 유지됩니다.</p>
 </section>
 
-<section class="panel" id="signatureLibraryPanel"><div class="panel-title">스마트 시그니처 보관함</div><p class="note">GitHub media 폴더에 파일을 업로드한 뒤 파일명 또는 HTTPS 주소를 입력하세요. 첫 후원 및 금액별 통합 재생은 signature.html 배포 후 사용합니다.</p><div id="slChannel" class="note"></div><div class="row"><button id="slLoad">선택 채널 불러오기</button><button id="slUpload">GitHub 파일 올리기</button></div><fieldset id="slFields" disabled style="border:0;padding:0;min-width:0"><label><input id="slEnabled" type="checkbox" style="width:auto"> 보관함 활성화</label><label><input id="slPriority" type="checkbox" style="width:auto"> 첫 후원 전용 우선 재생</label><div id="slRows"></div><button id="slAdd" class="add">＋ 시그니처 추가</button><button id="slSave" class="primary full">채널별 보관함 저장</button></fieldset><div id="slPreview" style="text-align:center;overflow:hidden"></div><div id="slStatus" class="status"></div></section>
+<section class="panel" id="signatureLibraryPanel"><div class="panel-title">스마트 시그니처 보관함</div><p class="note">시그니처 추가 후 내 컴퓨터에서 파일을 선택하면 자동 업로드됩니다. 기존 파일명 또는 HTTPS 주소도 사용 가능합니다. 파일당 최대 20MiB. 업로드한 파일은 공개 주소로 재생됩니다. 첫 후원 및 금액별 통합 재생은 signature.html 배포 후 사용합니다.</p><div id="slChannel" class="note"></div><div class="row"><button id="slLoad">선택 채널 불러오기</button><button id="slUpload">GitHub 파일 올리기 (선택)</button></div><fieldset id="slFields" disabled style="border:0;padding:0;min-width:0"><label><input id="slEnabled" type="checkbox" style="width:auto"> 보관함 활성화</label><label><input id="slPriority" type="checkbox" style="width:auto"> 첫 후원 전용 우선 재생</label><div id="slRows"></div><button id="slAdd" class="add">＋ 시그니처 추가</button><button id="slSave" class="primary full">채널별 보관함 저장</button></fieldset><div id="slPreview" style="text-align:center;overflow:hidden"></div><div id="slStatus" class="status"></div></section>
 <section class="panel" id="donationHistoryPanel">
 <div class="panel-title">방송별 후원 기록</div>
 <label>조회 범위</label><select id="donationSession"><option value="current">현재 방송</option><option value="all">선택 채널 전체</option></select>
@@ -750,7 +750,7 @@ body.smart-mode .wrap>section.panel:not(.smart-keep):not(#editor){display:none}b
 </section>
 
 <footer>
-  JIPCHAT MULTI SYSTEM V2.0.3 SMART LIVE
+  JIPCHAT MULTI SYSTEM V2.0.4 SMART LIVE
 </footer>
 
 </div>
@@ -2702,10 +2702,28 @@ setInterval(acPoll,5000);
 let slCid='',slData=[];let slTimer;
 const slBase='https://jkm4077-tech.github.io/jipchat-multi/media/';
 function slUrl(v){v=v.trim();if(!v)return '';if(!v.includes('://')){if(v.includes('/')||v.includes('\\')||v==='..')throw Error('파일명만 입력하거나 HTTPS 주소를 입력하세요.');return slBase+encodeURIComponent(v)}const u=new URL(v);if(u.protocol!=='https:'||u.username||u.password)throw Error('HTTPS 주소만 허용됩니다.');return u.href;}
+let slUploading=false;
+async function slUploadFile(file,e,key){
+ if(slUploading)throw Error('다른 파일을 업로드 중입니다.');
+ const cid=slCid, token=$('multiToken').value.trim();
+ if(!cid||cid!==current()?.youtubeId||!slData.includes(e))throw Error('채널 설정을 다시 불러오세요.');
+ if(!token)throw Error('관리자 토큰을 입력하세요.');
+ const ext=file.name.split('.').pop().toLowerCase();
+ if(!(key==='audio'?['mp3','wav']:['mp4','webm','gif','mp3','wav']).includes(ext))throw Error('지원하지 않는 파일 형식입니다.');
+ if(!file.size||file.size>20*1024*1024)throw Error('파일은 20MiB 이하로 선택하세요.');
+ slUploading=true; $('slFields').disabled=true; $('slLoad').disabled=true; $('slStatus').textContent='업로드 중: '+file.name;
+ const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),120000);
+ try{
+ const r=await fetch(SERVER+'/media/upload?ext='+encodeURIComponent(ext),{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/octet-stream'},body:file,signal:controller.signal});
+ const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'업로드 실패');
+ if(cid!==current()?.youtubeId||cid!==slCid||!slData.includes(e))throw Error('파일은 업로드됐지만 채널이 변경되어 등록하지 않았습니다.');
+ e[key]=slUrl(d.url);if(key==='url')e.kind=d.kind;slDraw();$('slStatus').textContent='업로드 완료: '+file.name+' — 채널별 보관함 저장을 누르세요.';
+ }finally{clearTimeout(timer);slUploading=false;$('slLoad').disabled=false;$('slFields').disabled=slCid!==current()?.youtubeId;}
+}
 function slStop(){clearTimeout(slTimer);for(const e of $('slPreview').querySelectorAll('audio,video'))e.pause();$('slPreview').replaceChildren();}
-function slDraw(){const root=$('slRows');root.replaceChildren();slData.forEach((e,i)=>{const card=document.createElement('div');card.style.cssText='border:1px solid #2a3548;border-radius:10px;padding:12px;margin:12px 0';const fields=[['name','이름','text'],['trigger','발동 조건',['first','amount']],['amount','정확한 후원 금액','number',1,100000000],['kind','파일 종류',['video','image','audio']],['url','파일명 또는 HTTPS 주소','text'],['audio','추가 음원 파일명 (선택)','text'],['duration','재생 초','number',2,30],['volume','음량 %','number',0,100],['width','너비 px','number',40,1920],['height','높이 px','number',40,1920],['x','X 위치','number',-1920,1920],['y','Y 위치','number',-1920,1920],['enabled','사용','checkbox']];for(const [k,label,type,min,max] of fields){const l=document.createElement('label');l.textContent=label;const f=document.createElement(Array.isArray(type)?'select':'input');if(Array.isArray(type)){for(const v of type)f.add(new Option(({first:'첫 후원',amount:'금액별',video:'영상 MP4/WebM',image:'GIF/이미지',audio:'음원 MP3'})[v],v));}else{f.type=type;if(min!==undefined){f.min=min;f.max=max;}}if(type==='checkbox'){f.checked=e[k];f.style.width='auto';}else f.value=e[k]??'';f.oninput=()=>{e[k]=type==='checkbox'?f.checked:type==='number'?Number(f.value):f.value};l.append(f);card.append(l);}const row=document.createElement('div');row.className='row';const b=document.createElement('button');b.textContent='미리보기';b.onclick=()=>{try{slStop();const url=slUrl(e.url);if(!url)throw Error('파일 주소를 입력하세요.');const m=document.createElement(e.kind==='image'?'img':e.kind==='audio'?'audio':'video');m.src=url;m.style.maxWidth='100%';m.style.maxHeight='320px';if(e.kind!=='image'){m.controls=true;m.volume=Math.max(0,Math.min(1,e.volume/100));m.play().catch(()=>{$('slStatus').textContent='자동 재생 제한: 재생 버튼을 눌러주세요.'});}m.onerror=()=>{$('slStatus').textContent='파일을 열 수 없습니다. 주소 및 배포를 확인하세요.'};$('slPreview').append(m);if(e.audio){const a=document.createElement('audio');a.src=slUrl(e.audio);a.controls=true;a.volume=Math.max(0,Math.min(1,e.volume/100));$('slPreview').append(a);a.play().catch(()=>{});}slTimer=setTimeout(slStop,Math.max(2,Math.min(30,e.duration))*1000);}catch(err){$('slStatus').textContent=err.message}};const d=document.createElement('button');d.textContent='삭제';d.onclick=()=>{slStop();slData.splice(i,1);slDraw()};row.append(b,d);card.append(row);root.append(card);});}
+function slDraw(){const root=$('slRows');root.replaceChildren();slData.forEach((e,i)=>{const card=document.createElement('div');card.style.cssText='border:1px solid #2a3548;border-radius:10px;padding:12px;margin:12px 0';const fields=[['name','이름','text'],['trigger','발동 조건',['first','amount']],['amount','정확한 후원 금액','number',1,100000000],['kind','파일 종류',['video','image','audio']],['url','메인 파일 (영상/GIF/음원)','text'],['audio','추가 음원 (선택)','text'],['duration','재생 초','number',2,30],['volume','음량 %','number',0,100],['width','너비 px','number',40,1920],['height','높이 px','number',40,1920],['x','X 위치','number',-1920,1920],['y','Y 위치','number',-1920,1920],['enabled','사용','checkbox']];for(const [k,label,type,min,max] of fields){const l=document.createElement('label');l.textContent=label;const f=document.createElement(Array.isArray(type)?'select':'input');if(Array.isArray(type)){for(const v of type)f.add(new Option(({first:'첫 후원',amount:'금액별',video:'영상 MP4/WebM',image:'GIF/이미지',audio:'음원 MP3'})[v],v));}else{f.type=type;if(min!==undefined){f.min=min;f.max=max;}}if(type==='checkbox'){f.checked=e[k];f.style.width='auto';}else f.value=e[k]??'';f.oninput=()=>{e[k]=type==='checkbox'?f.checked:type==='number'?Number(f.value):f.value};l.append(f);card.append(l);if(k==='url'||k==='audio'){const pick=document.createElement('input');pick.type='file';pick.accept=k==='audio'?'.mp3,.wav':'.mp4,.webm,.gif,.mp3,.wav';const upload=document.createElement('button');upload.type='button';upload.textContent=k==='audio'?'추가 음원 파일 선택':'내 컴퓨터에서 파일 선택';pick.hidden=true;upload.onclick=()=>pick.click();pick.onchange=async()=>{const file=pick.files[0];if(!file)return;try{await slUploadFile(file,e,k);}catch(err){$('slStatus').textContent=err.message;}finally{pick.value='';}};card.append(upload,pick);}}const row=document.createElement('div');row.className='row';const b=document.createElement('button');b.textContent='미리보기';b.onclick=()=>{try{slStop();const url=slUrl(e.url);if(!url)throw Error('파일 주소를 입력하세요.');const m=document.createElement(e.kind==='image'?'img':e.kind==='audio'?'audio':'video');m.src=url;m.style.maxWidth='100%';m.style.maxHeight='320px';if(e.kind!=='image'){m.controls=true;m.volume=Math.max(0,Math.min(1,e.volume/100));m.play().catch(()=>{$('slStatus').textContent='자동 재생 제한: 재생 버튼을 눌러주세요.'});}m.onerror=()=>{$('slStatus').textContent='파일을 열 수 없습니다. 주소 및 배포를 확인하세요.'};$('slPreview').append(m);if(e.audio){const a=document.createElement('audio');a.src=slUrl(e.audio);a.controls=true;a.volume=Math.max(0,Math.min(1,e.volume/100));$('slPreview').append(a);a.play().catch(()=>{});}slTimer=setTimeout(slStop,Math.max(2,Math.min(30,e.duration))*1000);}catch(err){$('slStatus').textContent=err.message}};const d=document.createElement('button');d.textContent='삭제';d.onclick=()=>{slStop();slData.splice(i,1);slDraw()};row.append(b,d);card.append(row);root.append(card);});}
 $('slUpload').onclick=()=>window.open('https://github.com/jkm4077-tech/jipchat-multi/upload/main/media','_blank','noopener,noreferrer');
-$('slLoad').onclick=()=>guard(async()=>{const cid=current()?.youtubeId;if(!cid)throw Error('채널을 먼저 등록하세요.');const d=await api({action:'getPremiumSettings',channelId:cid});if(current()?.youtubeId!==cid)return;const l=d.settings.signatureLibrary;if(!l)throw Error('V2.0.3 서버가 필요합니다.');slCid=cid;slData=l.entries;$('slEnabled').checked=l.enabled;$('slPriority').checked=l.firstPriority;$('slFields').disabled=false;$('slChannel').textContent='선택 채널: '+current().name;slDraw();$('slStatus').textContent='불러오기 완료';},'slStatus');
+$('slLoad').onclick=()=>guard(async()=>{const cid=current()?.youtubeId;if(!cid)throw Error('채널을 먼저 등록하세요.');const d=await api({action:'getPremiumSettings',channelId:cid});if(current()?.youtubeId!==cid)return;const l=d.settings.signatureLibrary;if(!l)throw Error('V2.0.4 서버가 필요합니다.');slCid=cid;slData=l.entries;$('slEnabled').checked=l.enabled;$('slPriority').checked=l.firstPriority;$('slFields').disabled=false;$('slChannel').textContent='선택 채널: '+current().name;slDraw();$('slStatus').textContent='불러오기 완료';},'slStatus');
 $('slAdd').onclick=()=>{if(slData.length>=40)return;slData.push({id:crypto.randomUUID(),name:'새 시그니처',trigger:'first',amount:1000,kind:'video',url:'',audio:'',duration:8,volume:70,width:320,height:320,x:0,y:0,enabled:true});slDraw()};
 $('slSave').onclick=()=>guard(async()=>{if(slCid!==current()?.youtubeId)throw Error('선택 채널을 다시 불러오세요.');const entries=slData.map(e=>({...e,url:slUrl(e.url),audio:slUrl(e.audio),amount:e.trigger==='first'?0:e.amount}));if(entries.some(e=>!e.url))throw Error('파일 주소를 입력하세요.');const d=await api({action:'saveSignatureLibrary',channelId:slCid,library:{enabled:$('slEnabled').checked,firstPriority:$('slPriority').checked,entries}});slData=d.settings.signatureLibrary.entries;slDraw();$('slStatus').textContent='저장 완료';},'slStatus');
 const slRender=render;render=function(){slRender();if(slCid!==current()?.youtubeId){$('slFields').disabled=true;slStop();$('slRows').replaceChildren();$('slChannel').textContent='선택 채널: '+(current()?.name||'없음');}};
