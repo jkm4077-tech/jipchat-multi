@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
 
-<title>JIPCHAT MULTI V1.5</title>
+<title>JIPCHAT MULTI V1.6 PREMIUM</title>
 
 <style>
 :root{
@@ -297,7 +297,7 @@ select{width:100%;background:#0b1321;color:white;border:1px solid var(--border);
 <header>
   <div class="logo">
     JIPCHAT MULTI
-    <span class="version">V1.5</span>
+    <span class="version">V1.6 PREMIUM</span>
   </div>
 
   <div class="subtitle">
@@ -607,6 +607,29 @@ select{width:100%;background:#0b1321;color:white;border:1px solid var(--border);
 <p class="note">queue.html 배포 후 사용 가능. 테스트 모드는 오버레이에도 표시됩니다.</p><div id="qUrlStatus" class="status"></div>
 </section>
 
+<section class="panel" id="premiumPanel">
+<div class="panel-title">V1.6 PREMIUM · 후원 디자인 설정</div>
+<div id="pChannel" class="note"></div>
+<button id="pLoad" class="full">선택 채널 디자인 불러오기</button>
+<fieldset id="pFields" style="border:0;padding:0;margin:0;min-width:0" disabled>
+<label>디자인 테마</label><select id="pTheme"><option value="gold">로얄 골드</option><option value="neon">네온 라이브</option><option value="blue">다이아몬드 블루</option><option value="minimal">미니멀 화이트</option></select>
+<div id="pPreview" style="margin:16px 0;padding:22px 10px;text-align:center;border-radius:14px;overflow-wrap:anywhere"><div id="pFrame" style="padding:16px;border-radius:10px"><div style="letter-spacing:4px;font-size:10px">SPECIAL THANKS</div><div id="pHeading">✦ 감사한 분 ✦</div><div id="pName" style="font-weight:900">꽈득1 님</div><div id="pMoney" style="font-weight:900">50,000점</div><div style="font-size:11px;margin-top:12px">함께해 주셔서 감사합니다</div></div></div>
+<div class="row"><button id="pPreviewThanks">감사한 분 미리보기</button><button id="pPreviewFirst">첫 후원 미리보기</button></div>
+<div class="grid"><label>글씨 크기 (px)<input id="pFontSize" type="number" min="10" max="80"></label><label>배경 불투명도 (%)<input id="pBackground" type="number" min="0" max="100"></label><label>알림 유지 시간 (초)<input id="pDuration" type="number" min="2" max="30"></label><label>음량 (%)<input id="pVolume" type="number" min="0" max="100"></label></div>
+<label>등장 효과</label><select id="pAnimation"><option value="zoom">확대</option><option value="fade">페이드</option><option value="slide">슬라이드</option><option value="none">없음</option></select>
+<div id="pChecks" class="grid"></div>
+<div class="grid"><label>글씨 색상<input type="color" id="pTextColor"></label><label>강조 색상<input type="color" id="pAccentColor"></label></div>
+<label>첫 후원 음원 직접 HTTPS 주소</label><input id="pFirstAudio" type="url" placeholder="https://…/first.mp3">
+<p class="note">음원/영상은 직접 재생 가능한 HTTPS 파일 주소만 등록하세요. 실제 재생은 오버레이 배포 후 확인합니다.</p>
+<div class="panel-title" style="margin-top:20px">금액별 시그니처 (최대 20개)</div><div id="pSignatures"></div><button id="pAddSignature" class="add">＋ 시그니처 추가</button>
+<button id="pSave" class="primary full" style="margin-top:16px">채널별 프리미엄 설정 저장</button>
+</fieldset>
+<div id="pStatus" class="status"></div>
+<div class="panel-title" style="margin-top:20px">프리즘 고정 주소</div>
+<div id="pLinks"></div><div id="pLinkStatus" class="status"></div>
+<p class="note">감사한 분, 첫 후원, 시그니처 오버레이 파일은 다음 단계에서 배포합니다. 디자인은 서버에 저장되므로 주소는 유지됩니다.</p>
+</section>
+
 <section class="panel" id="donationHistoryPanel">
 <div class="panel-title">방송별 후원 기록</div>
 <label>조회 범위</label><select id="donationSession"><option value="current">현재 방송</option><option value="all">선택 채널 전체</option></select>
@@ -713,7 +736,7 @@ select{width:100%;background:#0b1321;color:white;border:1px solid var(--border);
 </section>
 
 <footer>
-  JIPCHAT MULTI SYSTEM V1.5
+  JIPCHAT MULTI SYSTEM V1.6 PREMIUM
 </footer>
 
 </div>
@@ -944,6 +967,7 @@ function showSharedState(data){
   const previous = sharedState?.updatedAt;
   sharedState = data;
   updateDonationContext();
+  pUpdate();
   if (previous !== data?.updatedAt) {
     targetRefreshGeneration++;
     $('targetInfo').textContent = '시청자 정보 확인 필요';
@@ -1415,6 +1439,7 @@ function render(){
 
   save();
   updateDonationContext();
+  pUpdate();
   if(qState && (!qValid(qState)||!sharedState?.active||qState.videoId!==sharedState.videoId||qState.broadcastUpdatedAt!==sharedState.updatedAt)){qEpoch++;qDraw(null);}
   qControls();
 }
@@ -2429,7 +2454,7 @@ const FOLD_KEY='jipchat-multi-folds-v14';
 const foldPanels=[];
 function setupFolds(){
   let saved={};try{saved=JSON.parse(localStorage.getItem(FOLD_KEY)||'{}')||{}}catch{}
-  const keys=['server','sync','channels','channelConfig','broadcast','allChat','target','chatTest','donationSettings','donationEntry','queue','donationHistory','legacy'];
+  const keys=['server','sync','channels','channelConfig','broadcast','allChat','target','chatTest','donationSettings','donationEntry','queue','premium','donationHistory','legacy'];
   document.querySelectorAll('.wrap > section.panel:not(#editor)').forEach((panel,i)=>{
     const key=keys[i]||'panel'+i;
     const title=panel.querySelector('.panel-title');
@@ -2562,6 +2587,24 @@ function qBuild(){const reader=$('readToken').value.trim();if(!reader||reader===
 for(const [id,kind] of [['qMake','make'],['qCopy','copy'],['qOpen','open']])$(id).onclick=async()=>{try{const url=qBuild();$('qUrl').value=url;if(kind==='copy')await navigator.clipboard.writeText(url);if(kind==='open')window.open(url,'_blank','noopener,noreferrer');$('qUrlStatus').textContent='✅ 주소 '+(kind==='copy'?'복사':'생성')+' 완료';}catch(e){$('qUrlStatus').textContent=e.message;}};
 async function qTick(){if(!busy&&!qReading&&$('multiToken').value.trim()){qReading=true;try{await qRefresh()}catch(e){$('qStatus').textContent='대기열 조회 오류: '+e.message;qDraw(null)}finally{qReading=false;}}}
 qTimer=setInterval(qTick,4000);window.addEventListener('beforeunload',()=>clearInterval(qTimer));
+
+// V1.6 Premium settings manager
+let pLoaded='',pContext='',pFirst=false,pAnim=null;
+const pDefaults={theme:'gold',thanksEnabled:true,firstEnabled:true,counting:true,particles:true,border:true,animation:'zoom',duration:8,fontSize:24,background:0,customColors:false,textColor:'#ffffff',accentColor:'#e8c47c',firstAudio:'',volume:70,signatures:[]};
+const pChecks={thanksEnabled:'감사한 분 사용',firstEnabled:'첫 후원 알림 사용',counting:'금액 카운팅',particles:'반짝임 효과',border:'테두리 표시',customColors:'사용자 색상 적용'};
+const pValues=['theme','animation','duration','fontSize','background','textColor','accentColor','firstAudio','volume'];
+const pId=k=>'p'+k[0].toUpperCase()+k.slice(1);
+for(const [key,label] of Object.entries(pChecks)){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.id=pId(key);c.style.width='auto';l.append(c,document.createTextNode(' '+label));$('pChecks').append(l);}
+function pRow(data={}){if($('pSignatures').children.length>=20)return;const row=document.createElement('div');row.className='donation-record';for(const [key,label,type,value] of [['amount','후원 금액','number',data.amount??10000],['audio','음원 HTTPS 주소','url',data.audio||''],['video','영상 HTTPS 주소','url',data.video||''],['duration','표시 시간 (초)','number',data.duration??8]]){const l=document.createElement('label'),i=document.createElement('input');l.textContent=label;i.type=type;i.value=value;i.dataset.key=key;l.append(i);row.append(l);}const b=document.createElement('button');b.className='red';b.textContent='시그니처 삭제';b.onclick=()=>row.remove();row.append(b);$('pSignatures').append(row);}
+function pApply(s){s={...pDefaults,...s};for(const k of pValues)$(pId(k)).value=s[k];for(const k of Object.keys(pChecks))$(pId(k)).checked=s[k];$('pSignatures').replaceChildren();for(const r of s.signatures)pRow(r);pPreview();}
+function pRead(){const s={};for(const k of pValues)s[k]=['duration','fontSize','background','volume'].includes(k)?Number($(pId(k)).value):$(pId(k)).value.trim();for(const k of Object.keys(pChecks))s[k]=$(pId(k)).checked;s.signatures=[...$('pSignatures').children].map(r=>Object.fromEntries([...r.querySelectorAll('input')].map(i=>[i.dataset.key,i.type==='number'?Number(i.value):i.value.trim()])));return s;}
+function pPreview(animate=false){const s=pRead(), palette={gold:'#e8c47c',neon:'#ff83e9',blue:'#9edaff',minimal:'#ffffff'}, accent=s.customColors?s.accentColor:palette[s.theme],size=Math.max(10,Math.min(80,s.fontSize||24));const el=$('pPreview');el.style.background=`rgba(10,12,20,${Math.max(0,Math.min(100,s.background))/100})`;el.style.color=accent;$('pFrame').style.border=s.border?'1px solid '+accent:'none';$('pHeading').textContent=(s.particles?'✦ ':'')+(pFirst?'오늘의 첫 후원':'감사한 분')+(s.particles?' ✦':'');$('pHeading').style.fontSize=size*.7+'px';$('pName').style.fontSize=size+'px';$('pName').style.color=s.customColors?s.textColor:'#ffffff';$('pMoney').style.fontSize=size*1.2+'px';$('pMoney').style.textShadow=s.particles?'0 0 14px '+accent:'none';const total=pFirst?10000:50000;cancelAnimationFrame(pAnim);$('pMoney').textContent=total.toLocaleString('ko-KR')+'점';if(animate){const frames={zoom:[{opacity:0,transform:'scale(.8)'},{opacity:1,transform:'scale(1)'}],fade:[{opacity:0},{opacity:1}],slide:[{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'translateY(0)'}]};if(frames[s.animation])el.animate(frames[s.animation],{duration:650});if(s.counting){const start=performance.now();function tick(t){const p=Math.min(1,(t-start)/850);$('pMoney').textContent=Math.round(total*p).toLocaleString('ko-KR')+'점';if(p<1)pAnim=requestAnimationFrame(tick);}pAnim=requestAnimationFrame(tick);}}}
+function pUpdate(){const id=current()?.youtubeId||'';if(id!==pContext){pContext=id;pLoaded='';pApply(pDefaults);$('pStatus').textContent='선택 채널 디자인을 불러오세요.';}$('pChannel').textContent='선택 채널: '+(current()?.name||'없음');$('pLoad').disabled=busy||!id;$('pFields').disabled=busy||!id||pLoaded!==id;}
+$('pLoad').onclick=()=>guard(async()=>{const channelId=donationChannelId();const d=await api({action:'getPremiumSettings',channelId});if(current()?.youtubeId!==channelId)throw Error('채널이 변경되었습니다.');pLoaded=channelId;pApply(d.settings);$('pStatus').textContent='✅ 디자인 불러오기 완료';},'pStatus');
+$('pSave').onclick=()=>guard(async()=>{const channelId=donationChannelId();if(pLoaded!==channelId)throw Error('디자인을 먼저 불러오세요.');const settings=pRead();for(const [k,min,max] of [['fontSize',10,80],['background',0,100],['duration',2,30],['volume',0,100]])if(!Number.isInteger(settings[k])||settings[k]<min||settings[k]>max)throw Error('숫자 설정 범위를 확인하세요.');const amounts=new Set();for(const x of settings.signatures){if(!Number.isSafeInteger(x.amount)||x.amount<1||x.amount>100000000||amounts.has(x.amount)||!Number.isInteger(x.duration)||x.duration<2||x.duration>30||(!x.audio&&!x.video))throw Error('시그니처 금액, 중복, 주소, 시간을 확인하세요.');amounts.add(x.amount);}const d=await api({action:'savePremiumSettings',channelId,settings});pApply(d.settings);$('pStatus').textContent='✅ 채널별 프리미엄 설정 저장 완료';},'pStatus');
+$('pFields').addEventListener('input',()=>pPreview());$('pPreviewThanks').onclick=()=>{pFirst=false;pPreview(true)};$('pPreviewFirst').onclick=()=>{pFirst=true;pPreview(true)};$('pAddSignature').onclick=()=>pRow();
+for(const [file,label] of [['thanks.html','감사한 분'],['first-donation.html','첫 후원'],['signature.html','금액별 시그니처']]){const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.readOnly=true;input.type='password';const row=document.createElement('div');row.className='row';const b=document.createElement('button');b.textContent='고정 주소 복사';b.onclick=async()=>{try{const reader=$('readToken').value.trim();if(!reader||reader===$('multiToken').value.trim())throw Error('별도 READ_TOKEN을 입력하세요.');const url=new URL(file,location.href);url.searchParams.set('v','1601');url.hash=new URLSearchParams({token:reader});input.value=url.href;await navigator.clipboard.writeText(url.href);$('pLinkStatus').textContent='✅ '+label+' 주소 복사 완료 (오버레이 배포 후 사용)';}catch(e){$('pLinkStatus').textContent=e.message;}};row.append(b);$('pLinks').append(l,input,row);}
+pApply(pDefaults);
 
 setupFolds();
 
